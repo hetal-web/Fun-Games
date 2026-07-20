@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Point Count — Fun Games</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0e0e14;
+      --surface: #16161f;
+      --surface2: #1e1e2c;
+      --border: #2a2a3d;
+      --accent1: #7c5cfc;
+      --accent2: #fc5c7d;
+      --accent3: #5cf8c4;
+      --text: #f0f0f8;
+      --muted: #888aaa;
+      --radius: 16px;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.2rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% -30%, rgba(124,92,252,0.2) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .back-btn {
+      font-family: 'Nunito', sans-serif;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 6px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: color 0.15s, border-color 0.15s;
+      position: relative;
+      z-index: 1;
+    }
+    .back-btn:hover { color: var(--text); border-color: var(--accent1); }
+    .header-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      position: relative;
+      z-index: 1;
+    }
+    .header-badge {
+      font-size: 11px;
+      padding: 3px 10px;
+      background: rgba(124,92,252,0.15);
+      color: var(--accent1);
+      border: 1px solid rgba(124,92,252,0.3);
+      border-radius: 20px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── Main ── */
+    main {
+      flex: 1;
+      padding: 2rem 1.5rem;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ── Inputs ── */
+    input[type="text"] {
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: 'Nunito', sans-serif;
+      outline: none;
+      background: var(--surface2);
+      color: var(--text);
+      transition: border-color 0.15s;
+    }
+    input::placeholder { color: var(--muted); }
+    input:focus { border-color: var(--accent1); }
+
+    button {
+      font-family: 'Nunito', sans-serif;
+      cursor: pointer;
+      transition: opacity 0.15s, background 0.12s, transform 0.1s, border-color 0.15s;
+    }
+    button:active { transform: scale(0.96); }
+
+    /* ── Add player row ── */
+    .pc-add-player {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1.5rem;
+    }
+    .pc-add-player input { flex: 1; }
+
+    .primary-btn {
+      padding: 9px 18px;
+      background: linear-gradient(135deg, var(--accent1), #5a3fdb);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .primary-btn:hover { opacity: 0.88; }
+
+    /* ── Tier selector ── */
+    .tier-section {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+    .tier-label { font-size: 13px; color: var(--muted); }
+
+    .pt-btn {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 18px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface2);
+      color: var(--muted);
+    }
+    .pt-btn:hover { border-color: var(--accent1); color: var(--text); }
+    .pt-btn.t1.active { background: rgba(92,248,196,0.1); color: #5cf8c4; border-color: #5cf8c4; }
+    .pt-btn.t2.active { background: rgba(124,92,252,0.15); color: #a98fff; border-color: var(--accent1); }
+    .pt-btn.t3.active { background: rgba(252,92,125,0.12); color: #fc8fa8; border-color: var(--accent2); }
+    .pt-btn.t4.active { background: rgba(255,193,70,0.12); color: #ffc146; border-color: #ffc146; }
+
+    /* ── Players grid ── */
+    .players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 1.5rem;
+    }
+
+    .player-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.1rem 1.1rem 1rem;
+      text-align: center;
+      position: relative;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .player-card:hover {
+      border-color: var(--accent1);
+      box-shadow: 0 6px 24px rgba(124,92,252,0.15);
+    }
+    .player-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+      border-radius: var(--radius) var(--radius) 0 0;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .player-card:hover::before { opacity: 1; }
+
+    .player-remove {
+      position: absolute;
+      top: 8px; right: 8px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 15px;
+      padding: 2px;
+      line-height: 1;
+    }
+    .player-remove:hover { color: var(--accent2); }
+
+    .player-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .player-score {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 40px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 6px 0;
+      line-height: 1;
+    }
+    .player-score.positive { color: var(--accent3); }
+    .player-score.negative { color: var(--accent2); }
+
+    .score-btns {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+    .score-btns button {
+      flex: 1;
+      font-size: 18px;
+      padding: 7px 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface2);
+      color: var(--muted);
+    }
+    .score-btns button:hover { border-color: var(--accent1); }
+    .btn-add:hover { color: var(--accent3) !important; }
+    .btn-sub:hover { color: var(--accent2) !important; }
+
+    /* ── Page footer bar ── */
+    .pc-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .reset-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 16px;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .reset-btn:hover { border-color: var(--muted); color: var(--text); }
+
+    .end-btn {
+      background: rgba(252,92,125,0.1);
+      color: var(--accent2);
+      border: 1px solid rgba(252,92,125,0.35);
+      border-radius: 8px;
+      padding: 8px 20px;
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .end-btn:hover { background: rgba(252,92,125,0.2); }
+
+    /* ── Empty state ── */
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3rem;
+      color: var(--muted);
+      font-size: 14px;
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    /* ── Winner overlay ── */
+    .winner-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.7);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+    }
+    .winner-overlay.show { display: flex; }
+
+    .winner-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      max-width: 360px;
+      width: 90%;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(124,92,252,0.2);
+      position: relative;
+      overflow: hidden;
+    }
+    .winner-box::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+    }
+
+    .winner-icon { font-size: 52px; margin-bottom: 10px; }
+    .winner-label { font-size: 12px; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 8px; }
+    .winner-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+    }
+    .winner-pts { font-size: 14px; color: var(--accent3); margin-bottom: 1.5rem; }
+
+    .winner-standings {
+      text-align: left;
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .standing-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 6px 0;
+      font-size: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .standing-row:last-child { border-bottom: none; }
+    .standing-rank { min-width: 26px; color: var(--muted); }
+    .standing-name { flex: 1; padding: 0 8px; color: var(--text); }
+    .standing-pts { font-weight: 700; color: var(--text); }
+
+    .winner-close {
+      width: 100%;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .winner-close:hover { border-color: var(--accent1); }
+
+    .winner-close2 {
+      margin-top: 8px;
+      width: 100%;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .winner-close2:hover { color: var(--text); }
+
+    /* ── Site footer ── */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 1rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    /* ── Responsive ── */
+
+    /* Tablet (≤768px) */
+    @media (max-width: 768px) {
+      header { padding: 1rem 1.2rem; gap: 10px; }
+      .header-title { font-size: 1.1rem; }
+      main { padding: 1.25rem 1rem; }
+      .players-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+      .player-score { font-size: 34px; }
+      .tier-section { gap: 6px; }
+      .pt-btn { padding: 6px 12px; font-size: 12px; }
+    }
+
+    /* Mobile (≤480px) */
+    @media (max-width: 480px) {
+      header { padding: 0.85rem 1rem; }
+      .back-btn span { display: none; } /* hide "Back" text, keep icon */
+      .header-badge { margin-left: auto; }
+
+      main { padding: 1rem 0.85rem; }
+
+      /* Add player: stack vertically */
+      .pc-add-player { flex-direction: column; }
+      .pc-add-player input { width: 100%; }
+      .primary-btn { width: 100%; justify-content: center; padding: 11px; font-size: 15px; }
+
+      /* Tier buttons: wrap tightly */
+      .tier-section { gap: 6px; }
+      .tier-label { width: 100%; margin-bottom: 2px; }
+      .pt-btn { flex: 1; text-align: center; padding: 7px 4px; font-size: 12px; }
+
+      /* 2-column player grid */
+      .players-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .player-card { padding: 0.85rem 0.75rem 0.75rem; }
+      .player-name { font-size: 13px; }
+      .player-score { font-size: 30px; }
+      .score-btns button { font-size: 16px; padding: 8px 0; }
+
+      /* Footer buttons: full width stack */
+      .pc-footer { flex-direction: column-reverse; gap: 8px; }
+      .reset-btn, .end-btn { width: 100%; justify-content: center; padding: 11px; font-size: 14px; }
+
+      /* Winner box */
+      .winner-box { padding: 2rem 1.25rem; }
+      .winner-icon { font-size: 40px; }
+      .winner-name { font-size: 22px; }
+    }
+
+    /* Very small (≤360px) */
+    @media (max-width: 360px) {
+      .players-grid { grid-template-columns: repeat(2, 1fr); }
+      .player-score { font-size: 26px; }
+      .header-title { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="back-btn"><i class="ti ti-arrow-left"></i><span> Back</span></a>
+    <span class="header-title">🏆 Point Count</span>
+    <span class="header-badge" id="player-count-badge">0 players</span>
+  </header>
+
+  <main>
+    <div class="pc-add-player">
+      <input type="text" id="name-input" placeholder="Enter player name…" maxlength="20" />
+      <button class="primary-btn" onclick="addPlayer()">
+        <i class="ti ti-user-plus"></i> Add player
+      </button>
+    </div>
+
+    <div class="tier-section">
+      <span class="tier-label">Points:</span>
+      <button class="pt-btn t1 active" onclick="setPts(1,this)">Single</button>
+      <button class="pt-btn t2" onclick="setPts(10,this)">Double</button>
+      <button class="pt-btn t3" onclick="setPts(100,this)">Triple</button>
+      <button class="pt-btn t4" onclick="setPts(1000,this)">Quadruple</button>
+    </div>
+
+    <div class="players-grid" id="players-grid">
+      <div class="empty-state">Add players above to get started</div>
+    </div>
+
+    <div class="pc-footer">
+      <button class="reset-btn" onclick="resetScores()">
+        <i class="ti ti-refresh"></i> Reset scores
+      </button>
+      <button class="end-btn" onclick="endGame()">
+        <i class="ti ti-flag"></i> End game & see winner
+      </button>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2026 Fun Games. All rights reserved.</p>
+  </footer>
+
+  <!-- Winner overlay -->
+  <div class="winner-overlay" id="winner-overlay">
+    <div class="winner-box">
+      <div class="winner-icon">🏆</div>
+      <p class="winner-label">Winner</p>
+      <p class="winner-name" id="w-name">—</p>
+      <p class="winner-pts" id="w-pts"></p>
+      <div class="winner-standings" id="w-standings"></div>
+      <button class="winner-close" onclick="closeOverlay()">Continue game</button>
+      <button class="winner-close2" onclick="fullReset()">
+        <i class="ti ti-refresh"></i> New game
+      </button>
+    </div>
+  </div>
+
+  <script>
+    let players = [];
+    let currentPts = 1;
+
+    function setPts(val, btn) {
+      currentPts = val;
+      document.querySelectorAll('.pt-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderPlayers();
+    }
+
+    function addPlayer() {
+      const inp = document.getElementById('name-input');
+      const name = inp.value.trim();
+      if (!name) return;
+      if (players.find(p => p.name.toLowerCase() === name.toLowerCase())) {
+        inp.style.borderColor = '#fc5c7d';
+        setTimeout(() => inp.style.borderColor = '', 900);
+        return;
+      }
+      players.push({ name, score: 0 });
+      inp.value = '';
+      renderPlayers();
+    }
+
+    function removePlayer(i) {
+      players.splice(i, 1);
+      renderPlayers();
+    }
+
+    function changeScore(i, delta) {
+      players[i].score += delta * currentPts;
+      renderPlayers();
+    }
+
+    function renderPlayers() {
+      const grid = document.getElementById('players-grid');
+      const badge = document.getElementById('player-count-badge');
+      badge.textContent = players.length + (players.length === 1 ? ' player' : ' players');
+
+      if (players.length === 0) {
+        grid.innerHTML = '<div class="empty-state">Add players above to get started</div>';
+        return;
+      }
+
+      grid.innerHTML = players.map((p, i) => {
+        const sc = p.score;
+        const cls = sc > 0 ? 'positive' : sc < 0 ? 'negative' : '';
+        return `<div class="player-card">
+          <button class="player-remove" onclick="removePlayer(${i})" title="Remove ${p.name}">
+            <i class="ti ti-x"></i>
+          </button>
+          <p class="player-name">${p.name}</p>
+          <p class="player-score ${cls}">${sc.toLocaleString()}</p>
+          <div class="score-btns">
+            <button class="btn-add" onclick="changeScore(${i}, 1)" title="Add ${currentPts}">
+              <i class="ti ti-plus"></i>
+            </button>
+            <button class="btn-sub" onclick="changeScore(${i}, -1)" title="Subtract ${currentPts}">
+              <i class="ti ti-minus"></i>
+            </button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function resetScores() {
+      if (!confirm('Reset all scores to 0?')) return;
+      players.forEach(p => p.score = 0);
+      renderPlayers();
+    }
+
+    function endGame() {
+      if (players.length === 0) return;
+      const sorted = [...players].sort((a, b) => b.score - a.score);
+      const winner = sorted[0];
+      const tied = sorted.filter(p => p.score === winner.score);
+      const isTie = tied.length > 1;
+
+      document.getElementById('w-name').textContent = isTie ? "It's a Tie!" : winner.name;
+      document.getElementById('w-pts').textContent = isTie
+        ? tied.map(p => p.name).join(' & ') + ' — ' + winner.score.toLocaleString() + ' pts'
+        : winner.score.toLocaleString() + ' points';
+
+      const medals = ['🥇','🥈','🥉'];
+      document.getElementById('w-standings').innerHTML = sorted.map((p, i) =>
+        `<div class="standing-row">
+          <span class="standing-rank">${medals[i] || (i + 1)}</span>
+          <span class="standing-name">${p.name}</span>
+          <span class="standing-pts">${p.score.toLocaleString()}</span>
+        </div>`
+      ).join('');
+
+      document.getElementById('winner-overlay').classList.add('show');
+    }
+
+    function closeOverlay() {
+      document.getElementById('winner-overlay').classList.remove('show');
+    }
+
+    function fullReset() {
+      players = [];
+      renderPlayers();
+      closeOverlay();
+    }
+
+    document.getElementById('name-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addPlayer();
+    });
+  </script>
+</body>
+</html>

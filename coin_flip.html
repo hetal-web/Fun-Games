@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Coin Flip — Fun Games</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0e0e14;
+      --surface: #16161f;
+      --surface2: #1e1e2c;
+      --border: #2a2a3d;
+      --accent1: #7c5cfc;
+      --accent2: #fc5c7d;
+      --accent3: #5cf8c4;
+      --accent4: #ffc146;
+      --text: #f0f0f8;
+      --muted: #888aaa;
+      --radius: 16px;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.2rem 2rem;
+      display: flex; align-items: center; gap: 16px;
+      position: relative; overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% -30%, rgba(124,92,252,0.2) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .back-btn {
+      font-family: 'Nunito', sans-serif;
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--muted); border-radius: 10px; padding: 6px 14px;
+      font-size: 13px; cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+      text-decoration: none; transition: color 0.15s, border-color 0.15s;
+      position: relative; z-index: 1;
+    }
+    .back-btn:hover { color: var(--text); border-color: var(--accent1); }
+    .header-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.3rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; position: relative; z-index: 1;
+    }
+
+    /* ── Main ── */
+    main {
+      flex: 1; padding: 2rem 1.5rem;
+      max-width: 600px; width: 100%; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 1.4rem;
+    }
+
+    .section-label {
+      font-size: 11px; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+    }
+
+    /* ── Custom names panel ── */
+    .names-panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.1rem 1.25rem;
+    }
+    .names-row {
+      display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
+    }
+    .names-row input {
+      width: 100%; padding: 9px 14px;
+      border: 1px solid var(--border); border-radius: 10px;
+      background: var(--surface2); color: var(--text);
+      font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 600;
+      outline: none; text-align: center;
+      transition: border-color 0.15s;
+    }
+    .names-row input:focus { border-color: var(--accent1); }
+    .vs-badge {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 12px; font-weight: 700; color: var(--muted);
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 6px; padding: 4px 10px;
+      text-transform: uppercase; letter-spacing: 1px;
+    }
+    .reset-names-btn {
+      margin-top: 10px; width: 100%;
+      background: none; border: 1px solid var(--border);
+      border-radius: 8px; padding: 6px;
+      font-family: 'Nunito', sans-serif; font-size: 12px;
+      color: var(--muted); cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .reset-names-btn:hover { color: var(--text); border-color: var(--muted); }
+
+    /* ── Coin stage ── */
+    .coin-stage {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2.5rem 1.5rem;
+      display: flex; flex-direction: column; align-items: center; gap: 1.5rem;
+      position: relative; overflow: hidden;
+    }
+    /* subtle radial glow behind coin */
+    .coin-stage::before {
+      content: '';
+      position: absolute;
+      width: 260px; height: 260px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,193,70,0.07) 0%, transparent 70%);
+      top: 50%; left: 50%; transform: translate(-50%, -55%);
+      pointer-events: none;
+    }
+
+    /* ── 3D Coin ── */
+    .coin-wrap {
+      width: 170px; height: 170px;
+      perspective: 700px;
+      position: relative; z-index: 1;
+    }
+    .coin {
+      width: 100%; height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.1s;
+    }
+    /* flip animations */
+    .coin.flip-heads {
+      animation: flipToHeads 1.4s cubic-bezier(0.33,0,0.66,1) forwards;
+    }
+    .coin.flip-tails {
+      animation: flipToTails 1.4s cubic-bezier(0.33,0,0.66,1) forwards;
+    }
+    /* land on heads = 0deg, tails = 180deg */
+    @keyframes flipToHeads {
+      0%   { transform: rotateY(0deg) rotateX(0deg); }
+      20%  { transform: rotateY(0deg) rotateX(-20deg) translateY(-18px); }
+      100% { transform: rotateY(1440deg) rotateX(0deg); }
+    }
+    @keyframes flipToTails {
+      0%   { transform: rotateY(0deg) rotateX(0deg); }
+      20%  { transform: rotateY(0deg) rotateX(-20deg) translateY(-18px); }
+      100% { transform: rotateY(1620deg) rotateX(0deg); }
+    }
+    @keyframes wobble {
+      0%,100% { transform: rotateY(0deg) rotateZ(0deg); }
+      25%  { transform: rotateY(0deg) rotateZ(3deg); }
+      75%  { transform: rotateY(0deg) rotateZ(-3deg); }
+    }
+    .coin.idle { animation: wobble 3s ease-in-out infinite; }
+
+    .coin-face {
+      position: absolute; inset: 0; border-radius: 50%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      user-select: none;
+    }
+
+    /* HEADS face */
+    .coin-heads {
+      background:
+        radial-gradient(circle at 35% 30%, #ffe175, #c8960c 50%, #8a6200 100%);
+      box-shadow:
+        0 0 0 8px #b8880a,
+        0 0 0 12px #d4a017,
+        inset 0 4px 16px rgba(255,255,255,0.25),
+        inset 0 -6px 20px rgba(0,0,0,0.4),
+        0 10px 40px rgba(0,0,0,0.6);
+    }
+    /* TAILS face — rotated 180deg around Y */
+    .coin-tails {
+      transform: rotateY(180deg);
+      background:
+        radial-gradient(circle at 65% 70%, #ffe175, #c8960c 50%, #8a6200 100%);
+      box-shadow:
+        0 0 0 8px #b8880a,
+        0 0 0 12px #d4a017,
+        inset 0 4px 16px rgba(255,255,255,0.25),
+        inset 0 -6px 20px rgba(0,0,0,0.4),
+        0 10px 40px rgba(0,0,0,0.6);
+    }
+
+    .coin-face-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px; font-weight: 700;
+      color: #3d2800;
+      text-shadow: 0 1px 2px rgba(255,255,255,0.3);
+      text-align: center; padding: 0 12px;
+      max-width: 140px; word-break: break-word;
+      line-height: 1.2;
+    }
+    .coin-face-sub {
+      font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+      text-transform: uppercase; color: #7a5000;
+      margin-top: 4px;
+    }
+
+    /* coin edge ring detail */
+    .coin-heads::after, .coin-tails::after {
+      content: '';
+      position: absolute; inset: 6px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(61,40,0,0.25);
+    }
+
+    /* ── Flip button ── */
+    .flip-btn {
+      width: 100%; padding: 15px;
+      background: linear-gradient(135deg, var(--accent4), #d4940a);
+      color: #1a0e00; border: none; border-radius: 12px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px; font-weight: 700; letter-spacing: 0.5px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+      transition: opacity 0.15s, transform 0.12s;
+      position: relative; z-index: 1;
+    }
+    .flip-btn:hover { opacity: 0.88; }
+    .flip-btn:active { transform: scale(0.98); }
+    .flip-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ── Result badge ── */
+    .result-badge {
+      display: none;
+      border-radius: 12px; padding: 1.1rem 1.5rem;
+      text-align: center; flex-direction: column; gap: 4px;
+      position: relative; overflow: hidden;
+    }
+    .result-badge.show { display: flex; }
+    .result-badge.heads-win {
+      background: rgba(255,193,70,0.1);
+      border: 1px solid rgba(255,193,70,0.35);
+    }
+    .result-badge.tails-win {
+      background: rgba(124,92,252,0.1);
+      border: 1px solid rgba(124,92,252,0.35);
+    }
+    .result-badge .top-bar {
+      position: absolute; top:0; left:0; right:0; height:3px;
+    }
+    .result-badge.heads-win .top-bar { background: linear-gradient(90deg, var(--accent4), #ffdd88); }
+    .result-badge.tails-win .top-bar { background: linear-gradient(90deg, var(--accent1), var(--accent2)); }
+    .result-emoji { font-size: 36px; }
+    .result-winner {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 24px; font-weight: 700; color: var(--text);
+    }
+    .result-sub { font-size: 13px; color: var(--muted); }
+
+    /* ── Stats ── */
+    .stats-grid {
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; text-align: center;
+    }
+    .stat-val {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 26px; font-weight: 700; color: var(--text);
+    }
+    .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-top: 2px; }
+
+    /* ── History ── */
+    .history-wrap {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+    }
+    .history-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 16px; border-bottom: 1px solid var(--border);
+    }
+    .history-title { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+    .clear-hist-btn {
+      font-size: 11px; background: none; border: 1px solid var(--border);
+      border-radius: 6px; padding: 3px 10px; color: var(--muted); cursor: pointer;
+      font-family: 'Nunito', sans-serif;
+    }
+    .clear-hist-btn:hover { color: var(--accent2); border-color: var(--accent2); }
+    .hist-list { max-height: 160px; overflow-y: auto; }
+    .hist-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 8px 16px; border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .hist-item:last-child { border-bottom: none; }
+    .hist-dot {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700;
+      background: radial-gradient(circle at 35% 30%, #ffe175, #c8960c 60%, #8a6200);
+      color: #3d2800; flex-shrink: 0;
+    }
+    .hist-name { flex: 1; padding: 0 10px; color: var(--text); font-weight: 600; }
+    .hist-side { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.8px; }
+    .hist-empty { padding: 1.5rem; text-align: center; color: var(--muted); font-size: 13px; }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--surface); border-top: 1px solid var(--border);
+      text-align: center; padding: 1rem; color: var(--muted); font-size: 0.82rem;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 500px) {
+      header { padding: 0.9rem 1rem; }
+      .back-btn span { display: none; }
+      main { padding: 1.2rem 0.9rem; }
+      .coin-wrap { width: 140px; height: 140px; }
+      .coin-face-label { font-size: 14px; }
+      .names-row { grid-template-columns: 1fr auto 1fr; gap: 6px; }
+      .names-row input { padding: 8px 8px; font-size: 13px; }
+      .stat-val { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="back-btn"><i class="ti ti-arrow-left"></i><span> Back</span></a>
+  <span class="header-title">🪙 Coin Flip</span>
+</header>
+
+<main>
+
+  <!-- Custom names -->
+  <div class="names-panel">
+    <p class="section-label">Customize sides</p>
+    <div class="names-row">
+      <input type="text" id="heads-name" value="Heads" maxlength="10" placeholder="Heads" oninput="updateLabels()" />
+      <span class="vs-badge">vs</span>
+      <input type="text" id="tails-name" value="Tails" maxlength="10" placeholder="Tails" oninput="updateLabels()" />
+    </div>
+    <button class="reset-names-btn" onclick="resetNames()">↺ Reset to Heads / Tails</button>
+  </div>
+
+  <!-- Coin stage -->
+  <div class="coin-stage">
+    <div class="coin-wrap">
+      <div class="coin idle" id="coin">
+        <div class="coin-face coin-heads" id="face-heads">
+          <span class="coin-face-label" id="label-heads">Heads</span>
+          <span class="coin-face-sub">side A</span>
+        </div>
+        <div class="coin-face coin-tails" id="face-tails">
+          <span class="coin-face-label" id="label-tails">Tails</span>
+          <span class="coin-face-sub">side B</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="flip-btn" id="flip-btn" onclick="flipCoin()">
+      <i class="ti ti-refresh"></i> Flip the Coin
+    </button>
+  </div>
+
+  <!-- Result -->
+  <div class="result-badge" id="result-badge">
+    <div class="top-bar"></div>
+    <span class="result-emoji" id="result-emoji"></span>
+    <span class="result-winner" id="result-winner"></span>
+    <span class="result-sub" id="result-sub"></span>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-val" id="stat-flips">0</div>
+      <div class="stat-label">Flips</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="stat-heads" style="color:var(--accent4)">0</div>
+      <div class="stat-label" id="stat-heads-label">Heads</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" id="stat-tails" style="color:var(--accent1)">0</div>
+      <div class="stat-label" id="stat-tails-label">Tails</div>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="history-wrap">
+    <div class="history-head">
+      <span class="history-title">History</span>
+      <button class="clear-hist-btn" onclick="clearHistory()">Clear</button>
+    </div>
+    <div class="hist-list" id="hist-list">
+      <div class="hist-empty">No flips yet</div>
+    </div>
+  </div>
+
+</main>
+
+<footer><p>&copy; 2026 Fun Games. All rights reserved.</p></footer>
+
+<script>
+  let stats = { flips: 0, heads: 0, tails: 0 };
+  let history = [];
+  let busy = false;
+
+  function getNames() {
+    return {
+      heads: document.getElementById('heads-name').value.trim() || 'Heads',
+      tails: document.getElementById('tails-name').value.trim() || 'Tails',
+    };
+  }
+
+  function updateLabels() {
+    const { heads, tails } = getNames();
+    document.getElementById('label-heads').textContent = heads;
+    document.getElementById('label-tails').textContent = tails;
+    document.getElementById('stat-heads-label').textContent = heads;
+    document.getElementById('stat-tails-label').textContent = tails;
+  }
+
+  function resetNames() {
+    document.getElementById('heads-name').value = 'Heads';
+    document.getElementById('tails-name').value = 'Tails';
+    updateLabels();
+  }
+
+  function flipCoin() {
+    if (busy) return;
+    busy = true;
+
+    const btn = document.getElementById('flip-btn');
+    const coin = document.getElementById('coin');
+    const badge = document.getElementById('result-badge');
+    btn.disabled = true;
+    badge.className = 'result-badge';
+
+    // remove old animation class so it can restart
+    coin.className = 'coin';
+    void coin.offsetWidth;
+
+    const isHeads = Math.random() < 0.5;
+    coin.classList.add(isHeads ? 'flip-heads' : 'flip-tails');
+
+    setTimeout(() => {
+      showResult(isHeads);
+      btn.disabled = false;
+      busy = false;
+      // keep coin still on landed face
+      coin.className = 'coin';
+      coin.style.transform = isHeads ? 'rotateY(0deg)' : 'rotateY(180deg)';
+    }, 1450);
+  }
+
+  function showResult(isHeads) {
+    const { heads, tails } = getNames();
+    const winner = isHeads ? heads : tails;
+    const side   = isHeads ? 'heads' : 'tails';
+
+    stats.flips++;
+    isHeads ? stats.heads++ : stats.tails++;
+    updateStats();
+
+    const badge = document.getElementById('result-badge');
+    badge.className = `result-badge show ${isHeads ? 'heads-win' : 'tails-win'}`;
+    document.getElementById('result-emoji').textContent  = isHeads ? '🌟' : '✨';
+    document.getElementById('result-winner').textContent = winner + ' wins!';
+    document.getElementById('result-sub').textContent    = `It landed on ${side}`;
+
+    history.unshift({ name: winner, side });
+    if (history.length > 30) history.pop();
+    renderHistory();
+  }
+
+  function updateStats() {
+    const { heads, tails } = getNames();
+    document.getElementById('stat-flips').textContent  = stats.flips;
+    document.getElementById('stat-heads').textContent  = stats.heads;
+    document.getElementById('stat-tails').textContent  = stats.tails;
+    document.getElementById('stat-heads-label').textContent = heads;
+    document.getElementById('stat-tails-label').textContent = tails;
+  }
+
+  function renderHistory() {
+    const list = document.getElementById('hist-list');
+    if (!history.length) { list.innerHTML = '<div class="hist-empty">No flips yet</div>'; return; }
+    list.innerHTML = history.map((h, i) => `
+      <div class="hist-item">
+        <div class="hist-dot">${h.side === 'heads' ? 'H' : 'T'}</div>
+        <span class="hist-name">${h.name}</span>
+        <span class="hist-side">${h.side}</span>
+      </div>
+    `).join('');
+  }
+
+  function clearHistory() {
+    history = [];
+    stats = { flips: 0, heads: 0, tails: 0 };
+    updateStats();
+    renderHistory();
+    document.getElementById('result-badge').className = 'result-badge';
+    const coin = document.getElementById('coin');
+    coin.className = 'coin idle';
+    coin.style.transform = '';
+  }
+</script>
+</body>
+</html>

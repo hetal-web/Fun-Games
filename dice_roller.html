@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dice Roller — Fun Games</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0e0e14;
+      --surface: #16161f;
+      --surface2: #1e1e2c;
+      --border: #2a2a3d;
+      --accent1: #7c5cfc;
+      --accent2: #fc5c7d;
+      --accent3: #5cf8c4;
+      --accent4: #ffc146;
+      --text: #f0f0f8;
+      --muted: #888aaa;
+      --radius: 16px;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.2rem 2rem;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% -30%, rgba(124,92,252,0.2) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .back-btn {
+      font-family: 'Nunito', sans-serif;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 6px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: color 0.15s, border-color 0.15s;
+      position: relative; z-index: 1;
+    }
+    .back-btn:hover { color: var(--text); border-color: var(--accent1); }
+    .header-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      position: relative; z-index: 1;
+    }
+
+    /* ── Main ── */
+    main {
+      flex: 1;
+      padding: 2rem 1.5rem;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ── Section labels ── */
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    /* ── Dice type selector ── */
+    .dice-type-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      margin-bottom: 1.75rem;
+    }
+
+    .dice-type-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.18s, box-shadow 0.18s, transform 0.12s;
+      position: relative;
+      overflow: hidden;
+    }
+    .dice-type-btn::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+      opacity: 0;
+      transition: opacity 0.18s;
+    }
+    .dice-type-btn:hover { border-color: var(--accent1); transform: translateY(-2px); }
+    .dice-type-btn:hover::before { opacity: 1; }
+    .dice-type-btn.active {
+      border-color: var(--accent1);
+      background: rgba(124,92,252,0.1);
+      box-shadow: 0 4px 16px rgba(124,92,252,0.2);
+    }
+    .dice-type-btn.active::before { opacity: 1; }
+
+    .dice-svg { width: 44px; height: 44px; }
+    .dice-label {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .dice-sub {
+      font-size: 9px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.3;
+    }
+
+    /* ── Count selector ── */
+    .count-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 1.75rem;
+      flex-wrap: wrap;
+    }
+    .count-btn {
+      width: 44px; height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 16px;
+      font-weight: 700;
+      font-family: 'Space Grotesk', sans-serif;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .count-btn:hover { border-color: var(--accent1); color: var(--text); }
+    .count-btn.active {
+      background: rgba(124,92,252,0.15);
+      border-color: var(--accent1);
+      color: var(--accent1);
+    }
+
+    /* ── Roll button ── */
+    .roll-btn {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, var(--accent1), #5a3fdb);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      margin-bottom: 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: opacity 0.15s, transform 0.12s;
+      position: relative;
+      overflow: hidden;
+    }
+    .roll-btn:hover { opacity: 0.9; }
+    .roll-btn:active { transform: scale(0.98); }
+    .roll-btn.rolling { animation: rollPulse 0.5s ease; }
+    @keyframes rollPulse {
+      0%   { transform: scale(1); }
+      30%  { transform: scale(0.96); }
+      60%  { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    /* ── Result area ── */
+    .result-area {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      min-height: 160px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 1.5rem;
+    }
+
+    .result-empty {
+      color: var(--muted);
+      font-size: 14px;
+      text-align: center;
+    }
+
+    .dice-results-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .die-result {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      animation: dieAppear 0.35s cubic-bezier(0.34,1.56,0.64,1) both;
+    }
+    @keyframes dieAppear {
+      from { opacity: 0; transform: scale(0.5) rotate(-15deg); }
+      to   { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    .die-result svg { width: 64px; height: 64px; }
+    .die-result .die-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .die-result .die-value.max { color: var(--accent3); }
+    .die-result .die-value.min { color: var(--accent2); }
+
+    .result-total {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+      width: 100%;
+      text-align: center;
+    }
+    .result-total span {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--accent4);
+      display: block;
+    }
+
+    /* ── History ── */
+    .history-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .history-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .clear-btn {
+      font-size: 11px;
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 10px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .clear-btn:hover { color: var(--accent2); border-color: var(--accent2); }
+
+    .history-list { max-height: 180px; overflow-y: auto; }
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+      gap: 10px;
+    }
+    .history-item:last-child { border-bottom: none; }
+    .history-item .h-dice { color: var(--text); font-weight: 600; min-width: 60px; }
+    .history-item .h-rolls { flex: 1; color: var(--muted); }
+    .history-item .h-total { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: var(--accent4); }
+    .history-empty { padding: 1.5rem; text-align: center; color: var(--muted); font-size: 13px; }
+
+    /* ── Footer ── */
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 1rem;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 600px) {
+      header { padding: 0.9rem 1rem; gap: 10px; }
+      .back-btn span { display: none; }
+      main { padding: 1.2rem 0.9rem; }
+      .dice-type-grid { grid-template-columns: repeat(3, 1fr); gap: 7px; }
+      .dice-svg { width: 36px; height: 36px; }
+      .dice-label { font-size: 12px; }
+      .die-result svg { width: 52px; height: 52px; }
+    }
+    @media (max-width: 380px) {
+      .dice-type-grid { grid-template-columns: repeat(3, 1fr); }
+      .count-btn { width: 38px; height: 38px; font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="back-btn"><i class="ti ti-arrow-left"></i><span> Back</span></a>
+  <span class="header-title">🎲 Dice Roller</span>
+</header>
+
+<main>
+
+  <!-- Dice type -->
+  <p class="section-label">Choose Dice Type</p>
+  <div class="dice-type-grid" id="dice-type-grid">
+    <!-- injected by JS -->
+  </div>
+
+  <!-- Count -->
+  <p class="section-label">Number of Dice</p>
+  <div class="count-row" id="count-row">
+    <button class="count-btn active" data-count="1" onclick="setCount(1,this)">1</button>
+    <button class="count-btn" data-count="2" onclick="setCount(2,this)">2</button>
+    <button class="count-btn" data-count="3" onclick="setCount(3,this)">3</button>
+    <button class="count-btn" data-count="4" onclick="setCount(4,this)">4</button>
+    <button class="count-btn" data-count="5" onclick="setCount(5,this)">5</button>
+  </div>
+
+  <!-- Roll -->
+  <button class="roll-btn" id="roll-btn" onclick="rollDice()">
+    <i class="ti ti-dice-5"></i> Roll Dice
+  </button>
+
+  <!-- Results -->
+  <div class="result-area" id="result-area">
+    <p class="result-empty">Select a dice type and roll!</p>
+  </div>
+
+  <!-- History -->
+  <div class="history-wrap">
+    <div class="history-header">
+      <span class="history-title">Roll History</span>
+      <button class="clear-btn" onclick="clearHistory()">Clear</button>
+    </div>
+    <div class="history-list" id="history-list">
+      <div class="history-empty">No rolls yet</div>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>&copy; 2026 Fun Games. All rights reserved.</p>
+</footer>
+
+<script>
+  const DICE = [
+    {
+      id: 'd4', label: 'D4', sub: 'Four-sided\npyramid', sides: 4,
+      shape: `<svg viewBox="0 0 80 80" class="dice-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="40,8 72,68 8,68" fill="rgba(124,92,252,0.15)" stroke="#7c5cfc" stroke-width="2.5" stroke-linejoin="round"/>
+        <line x1="40" y1="8" x2="40" y2="68" stroke="#7c5cfc" stroke-width="1.2" stroke-dasharray="3,3"/>
+        <line x1="40" y1="68" x2="40" y2="68" stroke="#7c5cfc" stroke-width="1.2"/>
+      </svg>`,
+      resultShape: (v, cls) => `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="40,5 75,70 5,70" fill="rgba(124,92,252,0.18)" stroke="#7c5cfc" stroke-width="2.5" stroke-linejoin="round"/>
+        <text x="40" y="62" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="22" font-weight="700" fill="${cls==='max'?'#5cf8c4':cls==='min'?'#fc5c7d':'#f0f0f8'}">${v}</text>
+      </svg>`
+    },
+    {
+      id: 'd6', label: 'D6', sub: 'Six-sided\ncube', sides: 6,
+      shape: `<svg viewBox="0 0 80 80" class="dice-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="12" y="12" width="56" height="56" rx="10" fill="rgba(252,92,125,0.12)" stroke="#fc5c7d" stroke-width="2.5"/>
+        <circle cx="27" cy="27" r="4" fill="#fc5c7d"/><circle cx="53" cy="27" r="4" fill="#fc5c7d"/>
+        <circle cx="40" cy="40" r="4" fill="#fc5c7d"/>
+        <circle cx="27" cy="53" r="4" fill="#fc5c7d"/><circle cx="53" cy="53" r="4" fill="#fc5c7d"/>
+      </svg>`,
+      resultShape: (v, cls) => `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <rect x="8" y="8" width="64" height="64" rx="12" fill="rgba(252,92,125,0.15)" stroke="#fc5c7d" stroke-width="2.5"/>
+        <text x="40" y="54" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="28" font-weight="700" fill="${cls==='max'?'#5cf8c4':cls==='min'?'#fc5c7d':'#f0f0f8'}">${v}</text>
+      </svg>`
+    },
+    {
+      id: 'd8', label: 'D8', sub: 'Eight-sided\ndouble-pyramid', sides: 8,
+      shape: `<svg viewBox="0 0 80 80" class="dice-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="40,8 72,40 40,72 8,40" fill="rgba(92,248,196,0.12)" stroke="#5cf8c4" stroke-width="2.5" stroke-linejoin="round"/>
+        <line x1="8" y1="40" x2="72" y2="40" stroke="#5cf8c4" stroke-width="1.2" stroke-dasharray="3,3"/>
+        <line x1="40" y1="8" x2="40" y2="72" stroke="#5cf8c4" stroke-width="1.2" stroke-dasharray="3,3"/>
+      </svg>`,
+      resultShape: (v, cls) => `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="40,5 75,40 40,75 5,40" fill="rgba(92,248,196,0.15)" stroke="#5cf8c4" stroke-width="2.5" stroke-linejoin="round"/>
+        <text x="40" y="52" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="22" font-weight="700" fill="${cls==='max'?'#5cf8c4':cls==='min'?'#fc5c7d':'#f0f0f8'}">${v}</text>
+      </svg>`
+    },
+    {
+      id: 'd10', label: 'D10', sub: 'Ten-sided\nkite-faced', sides: 10,
+      shape: `<svg viewBox="0 0 80 80" class="dice-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="40,6 70,35 55,72 25,72 10,35" fill="rgba(255,193,70,0.12)" stroke="#ffc146" stroke-width="2.5" stroke-linejoin="round"/>
+        <line x1="40" y1="6" x2="40" y2="72" stroke="#ffc146" stroke-width="1.2" stroke-dasharray="3,3"/>
+      </svg>`,
+      resultShape: (v, cls) => `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="40,4 72,33 57,72 23,72 8,33" fill="rgba(255,193,70,0.15)" stroke="#ffc146" stroke-width="2.5" stroke-linejoin="round"/>
+        <text x="40" y="56" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="20" font-weight="700" fill="${cls==='max'?'#5cf8c4':cls==='min'?'#fc5c7d':'#f0f0f8'}">${v}</text>
+      </svg>`
+    },
+    {
+      id: 'd10p', label: 'D10%', sub: 'Percentile\n00–90', sides: 10, percentile: true,
+      shape: `<svg viewBox="0 0 80 80" class="dice-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="40,6 70,35 55,72 25,72 10,35" fill="rgba(252,92,125,0.1)" stroke="#fc5c7d" stroke-width="2.5" stroke-linejoin="round"/>
+        <text x="40" y="48" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="13" font-weight="700" fill="#fc5c7d">%</text>
+      </svg>`,
+      resultShape: (v, cls) => `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="40,4 72,33 57,72 23,72 8,33" fill="rgba(252,92,125,0.13)" stroke="#fc5c7d" stroke-width="2.5" stroke-linejoin="round"/>
+        <text x="40" y="52" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="17" font-weight="700" fill="${cls==='max'?'#5cf8c4':cls==='min'?'#fc5c7d':'#f0f0f8'}">${v}</text>
+      </svg>`
+    },
+    {
+      id: 'd12', label: 'D12', sub: 'Twelve-sided\npentagonal', sides: 12,
+      shape: `<svg viewBox="0 0 80 80" class="dice-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="40,5 58,14 70,30 68,50 55,65 25,65 12,50 10,30 22,14 40,5" fill="rgba(124,92,252,0.1)" stroke="#a98fff" stroke-width="2.5" stroke-linejoin="round"/>
+        <line x1="40" y1="5" x2="40" y2="65" stroke="#a98fff" stroke-width="1.2" stroke-dasharray="3,3"/>
+      </svg>`,
+      resultShape: (v, cls) => `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="40,4 58,13 71,29 69,50 56,66 24,66 11,50 9,29 22,13 40,4" fill="rgba(124,92,252,0.15)" stroke="#a98fff" stroke-width="2.5" stroke-linejoin="round"/>
+        <text x="40" y="53" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="20" font-weight="700" fill="${cls==='max'?'#5cf8c4':cls==='min'?'#fc5c7d':'#f0f0f8'}">${v}</text>
+      </svg>`
+    },
+    {
+      id: 'd20', label: 'D20', sub: 'Twenty-sided\ntriangular', sides: 20,
+      shape: `<svg viewBox="0 0 80 80" class="dice-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="40,5 72,25 72,55 40,75 8,55 8,25" fill="rgba(92,248,196,0.1)" stroke="#5cf8c4" stroke-width="2.5" stroke-linejoin="round"/>
+        <line x1="8" y1="25" x2="72" y2="55" stroke="#5cf8c4" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="72" y1="25" x2="8" y2="55" stroke="#5cf8c4" stroke-width="1" stroke-dasharray="3,3"/>
+        <line x1="40" y1="5" x2="40" y2="75" stroke="#5cf8c4" stroke-width="1" stroke-dasharray="3,3"/>
+      </svg>`,
+      resultShape: (v, cls) => `<svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+        <polygon points="40,4 73,24 73,56 40,76 7,56 7,24" fill="rgba(92,248,196,0.13)" stroke="#5cf8c4" stroke-width="2.5" stroke-linejoin="round"/>
+        <text x="40" y="52" text-anchor="middle" font-family="Space Grotesk,sans-serif" font-size="20" font-weight="700" fill="${cls==='max'?'#5cf8c4':cls==='min'?'#fc5c7d':'#f0f0f8'}">${v}</text>
+      </svg>`
+    },
+  ];
+
+  let selectedDice = DICE[1]; // default d6
+  let diceCount = 1;
+  let history = [];
+
+  // Build dice type buttons
+  const grid = document.getElementById('dice-type-grid');
+  DICE.forEach((d, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'dice-type-btn' + (idx === 1 ? ' active' : '');
+    btn.innerHTML = `${d.shape}<span class="dice-label">${d.label}</span><span class="dice-sub">${d.sub}</span>`;
+    btn.onclick = () => selectDice(d, btn);
+    grid.appendChild(btn);
+  });
+
+  function selectDice(d, btn) {
+    selectedDice = d;
+    document.querySelectorAll('.dice-type-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function setCount(n, btn) {
+    diceCount = n;
+    document.querySelectorAll('.count-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function rollDice() {
+    const d = selectedDice;
+    const count = diceCount;
+    const rolls = [];
+
+    for (let i = 0; i < count; i++) {
+      if (d.percentile) {
+        rolls.push((Math.floor(Math.random() * 10)) * 10); // 0,10,20,...90
+      } else {
+        rolls.push(Math.floor(Math.random() * d.sides) + 1);
+      }
+    }
+
+    const total = rolls.reduce((a, b) => a + b, 0);
+    const maxVal = d.percentile ? 90 : d.sides;
+    const minVal = d.percentile ? 0 : 1;
+
+    // Animate button
+    const btn = document.getElementById('roll-btn');
+    btn.classList.remove('rolling');
+    void btn.offsetWidth;
+    btn.classList.add('rolling');
+
+    // Render results
+    const area = document.getElementById('result-area');
+    const diceHTML = rolls.map((v, i) => {
+      const cls = v === maxVal ? 'max' : v === minVal ? 'min' : '';
+      return `<div class="die-result" style="animation-delay:${i*0.07}s">
+        ${d.resultShape(d.percentile ? (v === 0 ? '00' : v) : v, cls)}
+        <span class="die-value ${cls}">${d.percentile ? (v === 0 ? '00' : v) : v}</span>
+      </div>`;
+    }).join('');
+
+    let totalHTML = '';
+    if (count > 1) {
+      totalHTML = `<div class="result-total">Total<span>${total}</span></div>`;
+    }
+
+    area.innerHTML = `<div class="dice-results-row">${diceHTML}</div>${totalHTML}`;
+
+    // Add to history
+    const rollStr = rolls.map(v => d.percentile ? (v === 0 ? '00' : v) : v).join(', ');
+    history.unshift({ label: `${count}${d.label}`, rolls: rollStr, total });
+    if (history.length > 20) history.pop();
+    renderHistory();
+  }
+
+  function renderHistory() {
+    const list = document.getElementById('history-list');
+    if (history.length === 0) {
+      list.innerHTML = '<div class="history-empty">No rolls yet</div>';
+      return;
+    }
+    list.innerHTML = history.map(h =>
+      `<div class="history-item">
+        <span class="h-dice">${h.label}</span>
+        <span class="h-rolls">[${h.rolls}]</span>
+        <span class="h-total">${h.total}</span>
+      </div>`
+    ).join('');
+  }
+
+  function clearHistory() {
+    history = [];
+    renderHistory();
+  }
+</script>
+</body>
+</html>

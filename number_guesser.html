@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Number Picker — Fun Games</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0e0e14;
+      --surface: #16161f;
+      --surface2: #1e1e2c;
+      --border: #2a2a3d;
+      --accent1: #7c5cfc;
+      --accent2: #fc5c7d;
+      --accent3: #5cf8c4;
+      --accent4: #ffc146;
+      --text: #f0f0f8;
+      --muted: #888aaa;
+      --radius: 16px;
+    }
+
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+    }
+
+    /* ── Header ── */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 1.2rem 2rem;
+      display: flex; align-items: center; gap: 16px;
+      position: relative; overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% -30%, rgba(124,92,252,0.2) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .back-btn {
+      font-family: 'Nunito', sans-serif;
+      background: var(--surface2); border: 1px solid var(--border);
+      color: var(--muted); border-radius: 10px; padding: 6px 14px;
+      font-size: 13px; cursor: pointer;
+      display: flex; align-items: center; gap: 6px;
+      text-decoration: none; transition: color 0.15s, border-color 0.15s;
+      position: relative; z-index: 1;
+    }
+    .back-btn:hover { color: var(--text); border-color: var(--accent1); }
+    .header-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.3rem; font-weight: 700;
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text; position: relative; z-index: 1;
+    }
+
+    /* ── Tab switcher ── */
+    .tab-bar {
+      display: flex;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1; padding: 13px;
+      background: none; border: none;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px; font-weight: 600;
+      color: var(--muted); cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--accent1); border-bottom-color: var(--accent1); }
+
+    /* ── Pages ── */
+    .page { display: none; flex: 1; flex-direction: column; }
+    .page.active { display: flex; }
+
+    /* ── Main content ── */
+    .page-inner {
+      flex: 1;
+      padding: 2rem 1.5rem;
+      max-width: 680px;
+      width: 100%; margin: 0 auto;
+      display: flex; flex-direction: column; gap: 1.4rem;
+    }
+
+    .section-label {
+      font-size: 11px; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 10px;
+    }
+
+    /* ════════════════════════════════════
+       PAGE A — RANDOM PICKER
+    ════════════════════════════════════ */
+
+    /* count selector */
+    .count-row {
+      display: grid; grid-template-columns: repeat(4,1fr); gap: 8px;
+    }
+    .count-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 6px 10px;
+      cursor: pointer; display: flex; flex-direction: column;
+      align-items: center; gap: 4px;
+      position: relative; overflow: hidden;
+      transition: border-color 0.18s, background 0.18s, transform 0.12s;
+    }
+    .count-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+      opacity: 0; transition: opacity 0.18s;
+    }
+    .count-card:hover { border-color: var(--accent1); transform: translateY(-2px); }
+    .count-card:hover::before { opacity: 1; }
+    .count-card.active { border-color: var(--accent1); background: rgba(124,92,252,0.12); }
+    .count-card.active::before { opacity: 1; }
+    .count-icon { font-size: 22px; }
+    .count-name { font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; color: var(--text); }
+    .count-sub { font-size: 10px; color: var(--muted); }
+
+    /* lotto drum */
+    .machine-wrap {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+    }
+    .machine-top {
+      background: var(--surface2); border-bottom: 1px solid var(--border);
+      padding: 10px 16px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .machine-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+
+    .drum-window {
+      display: flex; align-items: center; justify-content: center;
+      gap: 14px; padding: 2rem 1.5rem; min-height: 150px;
+      position: relative;
+    }
+    .drum-window::before, .drum-window::after {
+      content: ''; position: absolute; top: 0; bottom: 0; width: 50px;
+      pointer-events: none; z-index: 2;
+    }
+    .drum-window::before { left:0; background: linear-gradient(to right, var(--surface), transparent); }
+    .drum-window::after  { right:0; background: linear-gradient(to left, var(--surface), transparent); }
+
+    .lotto-ball {
+      width: 80px; height: 80px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 26px; font-weight: 700;
+      flex-shrink: 0; position: relative;
+    }
+    .lotto-ball.idle {
+      background: var(--surface2); border: 2px dashed var(--border);
+      color: var(--muted); font-size: 32px;
+    }
+    .lotto-ball.spinning { animation: ballSpin 0.09s linear infinite; }
+    .lotto-ball.revealed { animation: popIn 0.55s cubic-bezier(0.34,1.56,0.64,1) both; }
+
+    @keyframes ballSpin {
+      0%   { transform: scale(0.9) rotate(-6deg); }
+      50%  { transform: scale(1.1) rotate(6deg); }
+      100% { transform: scale(0.9) rotate(-6deg); }
+    }
+    @keyframes popIn {
+      0%   { transform: scale(0.2) rotate(-25deg); opacity:0; }
+      65%  { transform: scale(1.18) rotate(6deg); opacity:1; }
+      100% { transform: scale(1) rotate(0); opacity:1; }
+    }
+
+    .ball-0 { background: radial-gradient(circle at 35% 32%, #ff7979, #c0392b); color:#fff; box-shadow: 0 6px 20px rgba(192,57,43,0.5), inset 0 -4px 10px rgba(0,0,0,0.3); }
+    .ball-1 { background: radial-gradient(circle at 35% 32%, #a29bfe, #6c5ce7); color:#fff; box-shadow: 0 6px 20px rgba(108,92,231,0.5), inset 0 -4px 10px rgba(0,0,0,0.3); }
+    .ball-2 { background: radial-gradient(circle at 35% 32%, #55efc4, #00b894); color:#003d30; box-shadow: 0 6px 20px rgba(0,184,148,0.5), inset 0 -4px 10px rgba(0,0,0,0.2); }
+    .ball-3 { background: radial-gradient(circle at 35% 32%, #fdcb6e, #e17055); color:#fff; box-shadow: 0 6px 20px rgba(225,112,85,0.5), inset 0 -4px 10px rgba(0,0,0,0.3); }
+    .lotto-ball:not(.idle)::after {
+      content: ''; position: absolute; top:15%; left:20%;
+      width:28%; height:16%; background: rgba(255,255,255,0.45);
+      border-radius: 50%; transform: rotate(-30deg);
+    }
+
+    /* pick button */
+    .pick-btn {
+      width: 100%; padding: 15px;
+      background: linear-gradient(135deg, var(--accent1), #5a3fdb);
+      color: #fff; border: none; border-radius: 12px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px; font-weight: 700; letter-spacing: 0.5px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+      transition: opacity 0.15s, transform 0.12s;
+    }
+    .pick-btn:hover { opacity: 0.88; }
+    .pick-btn:active { transform: scale(0.98); }
+    .pick-btn.rolling { animation: btnPop 0.4s ease; }
+    @keyframes btnPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(0.95); }
+      70% { transform: scale(1.04); }
+      100% { transform: scale(1); }
+    }
+
+    /* result total */
+    .total-bar {
+      text-align: center; display: none;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px;
+    }
+    .total-bar.show { display: block; }
+    .total-label { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+    .total-val {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 36px; font-weight: 700; color: var(--accent4);
+      margin-top: 4px;
+    }
+
+    /* history */
+    .history-wrap {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+    }
+    .history-head {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 10px 16px; border-bottom: 1px solid var(--border);
+    }
+    .history-title { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+    .clear-hist-btn {
+      font-size: 11px; background: none; border: 1px solid var(--border);
+      border-radius: 6px; padding: 3px 10px; color: var(--muted); cursor: pointer;
+    }
+    .clear-hist-btn:hover { color: var(--accent2); border-color: var(--accent2); }
+    .hist-list { max-height: 160px; overflow-y: auto; }
+    .hist-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 16px; border-bottom: 1px solid var(--border);
+      font-size: 13px; gap: 10px;
+    }
+    .hist-item:last-child { border-bottom: none; }
+    .hist-balls { display: flex; gap: 5px; }
+    .hist-ball {
+      width: 28px; height: 28px; border-radius: 50%;
+      font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .hist-total { font-family: 'Space Grotesk', sans-serif; font-weight: 700; color: var(--accent4); }
+    .hist-empty { padding: 1.5rem; text-align: center; color: var(--muted); font-size: 13px; }
+
+    /* ════════════════════════════════════
+       PAGE B — GUESSING GAME
+    ════════════════════════════════════ */
+
+    .mode-row {
+      display: grid; grid-template-columns: repeat(4,1fr); gap: 8px;
+    }
+    .mode-btn {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px 6px 10px;
+      cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px;
+      position: relative; overflow: hidden;
+      transition: border-color 0.18s, background 0.18s, transform 0.12s;
+    }
+    .mode-btn::before {
+      content: ''; position: absolute; top:0; left:0; right:0; height:3px;
+      background: linear-gradient(90deg, var(--accent2), var(--accent4));
+      opacity: 0; transition: opacity 0.18s;
+    }
+    .mode-btn:hover { border-color: var(--accent2); transform: translateY(-2px); }
+    .mode-btn:hover::before { opacity: 1; }
+    .mode-btn.active { border-color: var(--accent2); background: rgba(252,92,125,0.1); }
+    .mode-btn.active::before { opacity: 1; }
+    .mode-icon { font-size: 22px; }
+    .mode-name { font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 700; color: var(--text); }
+    .mode-range { font-size: 10px; color: var(--muted); }
+
+    .guess-machine-wrap {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); overflow: hidden;
+    }
+
+    .guess-panel {
+      padding: 1.25rem;
+    }
+    .guess-slots {
+      display: flex; gap: 8px; margin-bottom: 14px; justify-content: center;
+    }
+    .guess-slot {
+      width: 64px; height: 64px; border-radius: 50%;
+      border: 2px dashed var(--border); background: var(--surface2);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Grotesk', sans-serif; font-size: 20px; font-weight: 700;
+      color: var(--muted); cursor: pointer; transition: border-color 0.15s;
+      position: relative;
+    }
+    .guess-slot.filled { border: 2px solid var(--accent2); background: rgba(252,92,125,0.1); color: var(--text); }
+    .guess-slot .remove-x {
+      position: absolute; top:-4px; right:-4px;
+      width:18px; height:18px; background: var(--accent2);
+      border-radius: 50%; font-size:10px;
+      display:none; align-items:center; justify-content:center;
+      color:#fff; cursor:pointer; border:none;
+    }
+    .guess-slot.filled .remove-x { display: flex; }
+
+    .numpad {
+      display: grid; grid-template-columns: repeat(10,1fr); gap: 5px; margin-bottom: 12px;
+    }
+    .num-btn {
+      aspect-ratio: 1; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--surface2);
+      color: var(--muted); font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: background 0.12s, color 0.12s, border-color 0.12s, transform 0.08s;
+    }
+    .num-btn:hover { background: rgba(252,92,125,0.1); color: var(--text); border-color: var(--accent2); }
+    .num-btn:active { transform: scale(0.88); }
+    .num-btn.selected { background: rgba(252,92,125,0.18); color: var(--accent2); border-color: var(--accent2); }
+    .num-btn.disabled { opacity: 0.3; pointer-events: none; }
+
+    .action-row { display: flex; gap: 8px; }
+    .reveal-btn {
+      flex: 1; padding: 13px;
+      background: linear-gradient(135deg, var(--accent2), #c0392b);
+      color:#fff; border:none; border-radius:10px;
+      font-family:'Space Grotesk',sans-serif; font-size:15px; font-weight:700;
+      cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;
+      transition: opacity 0.15s, transform 0.12s;
+    }
+    .reveal-btn:hover { opacity: 0.88; }
+    .reveal-btn:active { transform: scale(0.97); }
+    .reveal-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .clear-guess-btn {
+      padding: 13px 16px; background: var(--surface2);
+      border: 1px solid var(--border); color: var(--muted);
+      border-radius: 10px; font-family: 'Nunito', sans-serif; font-size:14px; cursor:pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .clear-guess-btn:hover { color: var(--accent2); border-color: var(--accent2); }
+
+    /* result banner */
+    .result-banner {
+      border-radius: var(--radius); padding: 1.25rem 1.5rem;
+      text-align: center; display: none; flex-direction: column; gap:6px;
+      position: relative; overflow:hidden;
+    }
+    .result-banner.win  { display:flex; background:rgba(92,248,196,0.08); border:1px solid rgba(92,248,196,0.3); }
+    .result-banner.lose { display:flex; background:rgba(252,92,125,0.08); border:1px solid rgba(252,92,125,0.3); }
+    .result-banner .top-line { position:absolute; top:0; left:0; right:0; height:3px; }
+    .result-banner.win  .top-line { background:linear-gradient(90deg,var(--accent3),var(--accent1)); }
+    .result-banner.lose .top-line { background:linear-gradient(90deg,var(--accent2),var(--accent4)); }
+    .result-emoji { font-size:42px; }
+    .result-title { font-family:'Space Grotesk',sans-serif; font-size:22px; font-weight:700; }
+    .result-banner.win  .result-title { color:var(--accent3); }
+    .result-banner.lose .result-title { color:var(--accent2); }
+    .result-sub { font-size:14px; color:var(--muted); }
+    .play-again-btn {
+      margin-top:8px; padding:10px 28px;
+      background:var(--surface2); border:1px solid var(--border);
+      border-radius:10px; font-family:'Space Grotesk',sans-serif;
+      font-size:14px; font-weight:600; color:var(--text);
+      cursor:pointer; align-self:center; transition:border-color 0.15s;
+    }
+    .play-again-btn:hover { border-color:var(--accent2); }
+
+    /* stats */
+    .stats-bar {
+      display: grid; grid-template-columns: repeat(3,1fr); gap:10px;
+    }
+    .stat-card {
+      background:var(--surface); border:1px solid var(--border);
+      border-radius:12px; padding:12px; text-align:center;
+    }
+    .stat-val { font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:700; color:var(--text); }
+    .stat-label { font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:1px; margin-top:2px; }
+
+    /* ── Footer ── */
+    footer {
+      background:var(--surface); border-top:1px solid var(--border);
+      text-align:center; padding:1rem; color:var(--muted); font-size:0.82rem;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width:600px) {
+      header { padding:0.9rem 1rem; }
+      .back-btn span { display:none; }
+      .page-inner { padding:1.2rem 0.9rem; gap:1.1rem; }
+      .lotto-ball { width:62px; height:62px; font-size:20px; }
+      .drum-window { gap:8px; padding:1.5rem 0.75rem; }
+      .guess-slot { width:54px; height:54px; font-size:17px; }
+      .numpad { gap:4px; }
+      .num-btn { font-size:11px; }
+      .stat-val { font-size:22px; }
+    }
+    @media (max-width:400px) {
+      .lotto-ball { width:54px; height:54px; font-size:17px; }
+      .count-name, .mode-name { font-size:12px; }
+      .count-icon, .mode-icon { font-size:18px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="back-btn"><i class="ti ti-arrow-left"></i><span> Back</span></a>
+  <span class="header-title">🔢 Number Picker</span>
+</header>
+
+<!-- Tab bar -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('picker',this)">
+    <i class="ti ti-refresh"></i> Random Picker
+  </button>
+  <button class="tab-btn" onclick="switchTab('guesser',this)">
+    <i class="ti ti-bulb"></i> Guessing Game
+  </button>
+</div>
+
+<!-- ════ PAGE A: RANDOM PICKER ════ -->
+<div class="page active" id="page-picker">
+  <div class="page-inner">
+
+    <div>
+      <p class="section-label">How many numbers?</p>
+      <div class="count-row">
+        <button class="count-card active" onclick="setPickCount(1,this)">
+          <span class="count-icon">1️⃣</span>
+          <span class="count-name">Single</span>
+          <span class="count-sub">1 number</span>
+        </button>
+        <button class="count-card" onclick="setPickCount(2,this)">
+          <span class="count-icon">2️⃣</span>
+          <span class="count-name">Double</span>
+          <span class="count-sub">2 numbers</span>
+        </button>
+        <button class="count-card" onclick="setPickCount(3,this)">
+          <span class="count-icon">3️⃣</span>
+          <span class="count-name">Triple</span>
+          <span class="count-sub">3 numbers</span>
+        </button>
+        <button class="count-card" onclick="setPickCount(4,this)">
+          <span class="count-icon">4️⃣</span>
+          <span class="count-name">Quadruple</span>
+          <span class="count-sub">4 numbers</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="machine-wrap">
+      <div class="machine-top">
+        <span class="machine-label">🎰 Lotto Machine</span>
+        <span style="font-size:12px;color:var(--muted)" id="range-label">Range: 1 – 9</span>
+      </div>
+      <div class="drum-window" id="drum-window">
+        <div class="lotto-ball idle" id="p-ball-0">?</div>
+      </div>
+    </div>
+
+    <button class="pick-btn" id="pick-btn" onclick="doPick()">
+      <i class="ti ti-player-play"></i> Pick Numbers!
+    </button>
+
+    <div class="total-bar" id="total-bar">
+      <div class="total-label">Total</div>
+      <div class="total-val" id="total-val">0</div>
+    </div>
+
+    <div class="history-wrap">
+      <div class="history-head">
+        <span class="history-title">History</span>
+        <button class="clear-hist-btn" onclick="clearPickHistory()">Clear</button>
+      </div>
+      <div class="hist-list" id="hist-list">
+        <div class="hist-empty">No picks yet</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════ PAGE B: GUESSING GAME ════ -->
+<div class="page" id="page-guesser">
+  <div class="page-inner">
+
+    <div>
+      <p class="section-label">Pick your mode</p>
+      <div class="mode-row">
+        <button class="mode-btn active" onclick="setMode('single',this)">
+          <span class="mode-icon">1️⃣</span>
+          <span class="mode-name">Single</span>
+          <span class="mode-range">1 number</span>
+        </button>
+        <button class="mode-btn" onclick="setMode('double',this)">
+          <span class="mode-icon">2️⃣</span>
+          <span class="mode-name">Double</span>
+          <span class="mode-range">2 numbers</span>
+        </button>
+        <button class="mode-btn" onclick="setMode('triple',this)">
+          <span class="mode-icon">3️⃣</span>
+          <span class="mode-name">Triple</span>
+          <span class="mode-range">3 numbers</span>
+        </button>
+        <button class="mode-btn" onclick="setMode('quad',this)">
+          <span class="mode-icon">4️⃣</span>
+          <span class="mode-name">Quadruple</span>
+          <span class="mode-range">4 numbers</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="guess-machine-wrap">
+      <div class="machine-top">
+        <span class="machine-label">🎰 Lotto Machine</span>
+        <span style="font-size:12px;color:var(--muted)" id="g-info">Guess then reveal</span>
+      </div>
+      <div class="drum-window" id="g-drum"></div>
+      <div class="guess-panel">
+        <p class="section-label">Your guess</p>
+        <div class="guess-slots" id="guess-slots"></div>
+        <div class="numpad" id="numpad"></div>
+        <div class="action-row">
+          <button class="clear-guess-btn" onclick="clearGuess()"><i class="ti ti-refresh"></i></button>
+          <button class="reveal-btn" id="reveal-btn" onclick="startReveal()" disabled>
+            <i class="ti ti-eye"></i> Reveal Numbers
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="result-banner" id="result-banner">
+      <div class="top-line"></div>
+      <span class="result-emoji" id="result-emoji"></span>
+      <span class="result-title" id="result-title"></span>
+      <span class="result-sub" id="result-sub"></span>
+      <button class="play-again-btn" onclick="playAgain()">Play Again</button>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-val" id="stat-played">0</div>
+        <div class="stat-label">Played</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="stat-won" style="color:var(--accent3)">0</div>
+        <div class="stat-label">Won</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val" id="stat-streak" style="color:var(--accent4)">0</div>
+        <div class="stat-label">Streak 🔥</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<footer><p>&copy; 2026 Fun Games. All rights reserved.</p></footer>
+
+<script>
+/* ─── TAB ─────────────────────────────── */
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+}
+
+/* ─── BALL HELPERS ─────────────────────── */
+const COLORS = ['ball-0','ball-1','ball-2','ball-3'];
+function makeBall(id, cls='idle') {
+  const b = document.createElement('div');
+  b.className = 'lotto-ball ' + cls;
+  b.id = id;
+  b.textContent = '?';
+  return b;
+}
+
+/* ═══════════════════════════════════════
+   PAGE A — RANDOM PICKER
+═══════════════════════════════════════ */
+let pickCount = 1;
+let pickHistory = [];
+let pickBusy = false;
+
+function setPickCount(n, btn) {
+  if (pickBusy) return;
+  pickCount = n;
+  document.querySelectorAll('.count-card').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildDrum();
+  document.getElementById('total-bar').classList.remove('show');
+}
+
+function buildDrum() {
+  const win = document.getElementById('drum-window');
+  win.innerHTML = '';
+  for (let i=0; i<pickCount; i++) win.appendChild(makeBall(`p-ball-${i}`,'idle'));
+}
+
+async function doPick() {
+  if (pickBusy) return;
+  pickBusy = true;
+  const btn = document.getElementById('pick-btn');
+  btn.classList.add('rolling');
+  setTimeout(()=>btn.classList.remove('rolling'), 400);
+
+  const pool = [1,2,3,4,5,6,7,8,9].sort(()=>Math.random()-0.5);
+  const picks = pool.slice(0, pickCount);
+
+  document.getElementById('total-bar').classList.remove('show');
+
+  for (let i=0; i<pickCount; i++) {
+    await spinAndReveal(`p-ball-${i}`, i, picks[i], i*650);
+  }
+
+  await delay(pickCount*650 + 350);
+
+  if (pickCount > 1) {
+    document.getElementById('total-val').textContent = picks.reduce((a,b)=>a+b,0);
+    document.getElementById('total-bar').classList.add('show');
+  }
+
+  pickHistory.unshift({ picks: [...picks] });
+  if (pickHistory.length > 20) pickHistory.pop();
+  renderPickHistory();
+  pickBusy = false;
+}
+
+function spinAndReveal(id, colorIdx, finalVal, startDelay) {
+  return new Promise(res => {
+    setTimeout(() => {
+      const ball = document.getElementById(id);
+      ball.className = 'lotto-ball spinning';
+      ball.style.background = 'radial-gradient(circle at 35% 32%, #888, #333)';
+      ball.style.color = '#fff';
+      ball.textContent = '';
+
+      const interval = setInterval(() => {
+        ball.textContent = Math.floor(Math.random()*9)+1;
+      }, 75);
+
+      setTimeout(() => {
+        clearInterval(interval);
+        ball.className = `lotto-ball ${COLORS[colorIdx]} revealed`;
+        ball.style.background = '';
+        ball.style.color = '';
+        ball.textContent = finalVal;
+        res();
+      }, 520);
+    }, startDelay);
+  });
+}
+
+function delay(ms) { return new Promise(r=>setTimeout(r,ms)); }
+
+function renderPickHistory() {
+  const list = document.getElementById('hist-list');
+  if (!pickHistory.length) { list.innerHTML='<div class="hist-empty">No picks yet</div>'; return; }
+  list.innerHTML = pickHistory.map(h => {
+    const balls = h.picks.map((v,i)=>
+      `<div class="hist-ball ${COLORS[i]}" style="font-size:11px;font-weight:700">${v}</div>`
+    ).join('');
+    const total = h.picks.reduce((a,b)=>a+b,0);
+    return `<div class="hist-item">
+      <div class="hist-balls">${balls}</div>
+      <span class="hist-total">${h.picks.length>1?'= '+total:''}</span>
+    </div>`;
+  }).join('');
+}
+
+function clearPickHistory() { pickHistory=[]; renderPickHistory(); }
+buildDrum();
+
+/* ═══════════════════════════════════════
+   PAGE B — GUESSING GAME
+═══════════════════════════════════════ */
+let gMode = 'single';
+let gGuesses = [];
+let gSecret = [];
+let gRevealed = false;
+let stats = { played:0, won:0, streak:0 };
+const GCOUNTS = { single:1, double:2, triple:3, quad:4 };
+
+function setMode(m, btn) {
+  if (gRevealed) return;
+  gMode = m;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  gGuesses = [];
+  buildGuesserUI();
+}
+
+function buildGuesserUI() {
+  const count = GCOUNTS[gMode];
+  // drum
+  const drum = document.getElementById('g-drum');
+  drum.innerHTML = '';
+  for (let i=0;i<count;i++) drum.appendChild(makeBall(`g-ball-${i}`,'idle'));
+  // slots
+  const slots = document.getElementById('guess-slots');
+  slots.innerHTML = '';
+  for (let i=0;i<count;i++) {
+    const s = document.createElement('div');
+    s.className = 'guess-slot'; s.id=`gslot-${i}`;
+    s.innerHTML=`<span class="slot-val">?</span><button class="remove-x" onclick="removeGuess(${i})">✕</button>`;
+    slots.appendChild(s);
+  }
+  // numpad
+  const pad = document.getElementById('numpad');
+  pad.innerHTML = '';
+  for (let n=1;n<=9;n++) {
+    const b = document.createElement('button');
+    b.className='num-btn'; b.id=`num-${n}`; b.textContent=n;
+    b.onclick=()=>pickNum(n);
+    pad.appendChild(b);
+  }
+  pad.appendChild(document.createElement('div'));
+
+  document.getElementById('result-banner').className='result-banner';
+  document.getElementById('reveal-btn').disabled=true;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.style.pointerEvents='');
+  document.querySelectorAll('.num-btn').forEach(b=>b.style.pointerEvents='');
+}
+
+function pickNum(n) {
+  if (gRevealed) return;
+  const count = GCOUNTS[gMode];
+  if (gGuesses.includes(n) || gGuesses.length>=count) return;
+  gGuesses.push(n);
+  renderGSlots(); updateNumpad();
+  document.getElementById('reveal-btn').disabled = gGuesses.length < count;
+}
+function removeGuess(i) {
+  if (gRevealed) return;
+  gGuesses.splice(i,1); renderGSlots(); updateNumpad();
+  document.getElementById('reveal-btn').disabled=true;
+}
+function clearGuess() {
+  if (gRevealed) return;
+  gGuesses=[]; renderGSlots(); updateNumpad();
+  document.getElementById('reveal-btn').disabled=true;
+}
+function renderGSlots() {
+  const count=GCOUNTS[gMode];
+  for (let i=0;i<count;i++) {
+    const s=document.getElementById(`gslot-${i}`); if(!s) continue;
+    if (gGuesses[i]!==undefined) {
+      s.classList.add('filled');
+      s.querySelector('.slot-val').textContent=gGuesses[i];
+    } else {
+      s.classList.remove('filled');
+      s.querySelector('.slot-val').textContent='?';
+    }
+  }
+}
+function updateNumpad() {
+  for (let n=1;n<=9;n++) {
+    const b=document.getElementById(`num-${n}`); if(!b) continue;
+    b.classList.toggle('selected', gGuesses.includes(n));
+    b.classList.toggle('disabled', gGuesses.includes(n));
+  }
+}
+
+async function startReveal() {
+  const count=GCOUNTS[gMode];
+  const pool=[1,2,3,4,5,6,7,8,9].sort(()=>Math.random()-0.5);
+  gSecret=pool.slice(0,count);
+  gRevealed=true;
+  document.getElementById('reveal-btn').disabled=true;
+  document.querySelectorAll('.mode-btn').forEach(b=>b.style.pointerEvents='none');
+  document.querySelectorAll('.num-btn').forEach(b=>b.style.pointerEvents='none');
+
+  for (let i=0;i<count;i++) await spinAndReveal(`g-ball-${i}`, i, gSecret[i], i*650);
+  await delay(count*650+250);
+  showResult();
+}
+
+function showResult() {
+  const won=[...gSecret].sort((a,b)=>a-b).join(',') === [...gGuesses].sort((a,b)=>a-b).join(',');
+  stats.played++; won ? (stats.won++, stats.streak++) : (stats.streak=0);
+  updateStats();
+  const banner=document.getElementById('result-banner');
+  banner.className='result-banner '+(won?'win':'lose');
+  document.getElementById('result-emoji').textContent = won?'🎉':'😬';
+  document.getElementById('result-title').textContent = won?'You got it!':'Not quite!';
+  document.getElementById('result-sub').textContent = won
+    ? `All numbers matched!`
+    : `Numbers were: ${gSecret.join(', ')} · You guessed: ${gGuesses.join(', ')}`;
+}
+
+function playAgain() {
+  gRevealed=false; gGuesses=[]; gSecret=[];
+  buildGuesserUI();
+}
+function updateStats() {
+  document.getElementById('stat-played').textContent=stats.played;
+  document.getElementById('stat-won').textContent=stats.won;
+  document.getElementById('stat-streak').textContent=stats.streak;
+}
+
+buildGuesserUI();
+</script>
+</body>
+</html>

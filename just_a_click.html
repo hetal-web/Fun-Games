@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Just A Click — Fun Games</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Space+Grotesk:wght@400;500;700&display=swap" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0e0e14; --surface: #16161f; --surface2: #1e1e2c;
+      --border: #2a2a3d; --accent1: #7c5cfc; --accent2: #fc5c7d;
+      --accent3: #5cf8c4; --accent4: #ffc146;
+      --text: #f0f0f8; --muted: #888aaa; --radius: 16px;
+    }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100vh; display: flex; flex-direction: column;
+      user-select: none;
+    }
+
+    /* ── Header ── */
+    header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 1.2rem 2rem; display: flex; align-items: center; gap: 16px; position: relative; overflow: hidden; }
+    header::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% -30%, rgba(124,92,252,0.2) 0%, transparent 70%); pointer-events: none; }
+    .back-btn { font-family: 'Nunito', sans-serif; background: var(--surface2); border: 1px solid var(--border); color: var(--muted); border-radius: 10px; padding: 6px 14px; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 6px; text-decoration: none; transition: color .15s, border-color .15s; position: relative; z-index: 1; }
+    .back-btn:hover { color: var(--text); border-color: var(--accent1); }
+    .back-btn svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .header-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; font-weight: 700; background: linear-gradient(135deg, var(--accent1), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; position: relative; z-index: 1; }
+
+    /* ── Tabs ── */
+    .tab-bar { display: flex; background: var(--surface2); border-bottom: 1px solid var(--border); }
+    .tab-btn { flex: 1; padding: 13px; background: none; border: none; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; transition: color .15s, border-color .15s; display: flex; align-items: center; justify-content: center; gap: 7px; }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--accent1); border-bottom-color: var(--accent1); }
+
+    /* ── Pages ── */
+    .page { display: none; flex: 1; flex-direction: column; }
+    .page.active { display: flex; }
+    main { flex: 1; display: flex; flex-direction: column; }
+
+    /* ════════════════════════════
+       ZEN MODE
+    ════════════════════════════ */
+    #page-zen {
+      align-items: center; justify-content: center;
+      padding: 2rem 1.5rem; gap: 2rem;
+    }
+
+    /* counter */
+    .zen-counter-wrap { text-align: center; }
+    .zen-count {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 96px; font-weight: 700; line-height: 1;
+      color: var(--text);
+      transition: transform 0.06s;
+    }
+    .zen-count.bump { animation: counterBump 0.12s ease-out; }
+    @keyframes counterBump {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+    .zen-count-label { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+
+    /* the big click button */
+    .zen-btn-wrap { position: relative; display: flex; align-items: center; justify-content: center; }
+    .zen-btn {
+      width: 180px; height: 180px; border-radius: 50%;
+      background: radial-gradient(circle at 38% 36%, rgba(124,92,252,0.9), rgba(92,60,220,1));
+      border: none; cursor: pointer;
+      box-shadow: 0 0 0 10px rgba(124,92,252,0.12), 0 0 0 20px rgba(124,92,252,0.06), 0 12px 40px rgba(0,0,0,0.5);
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700;
+      color: rgba(255,255,255,0.9); letter-spacing: 1px;
+      transition: transform 0.08s, box-shadow 0.08s;
+      position: relative; overflow: hidden;
+    }
+    .zen-btn::before {
+      content: '';
+      position: absolute; top: 14%; left: 22%; width: 32%; height: 16%;
+      background: rgba(255,255,255,0.25); border-radius: 50%; transform: rotate(-30deg);
+    }
+    .zen-btn:hover { transform: scale(1.04); box-shadow: 0 0 0 12px rgba(124,92,252,0.18), 0 0 0 24px rgba(124,92,252,0.08), 0 16px 50px rgba(0,0,0,0.5); }
+    .zen-btn:active { transform: scale(0.93); box-shadow: 0 0 0 6px rgba(124,92,252,0.1), 0 6px 20px rgba(0,0,0,0.5); }
+
+    /* ripple */
+    .ripple {
+      position: absolute; border-radius: 50%;
+      background: rgba(255,255,255,0.28);
+      transform: scale(0); pointer-events: none;
+      animation: rippleOut 0.55s ease-out forwards;
+    }
+    @keyframes rippleOut {
+      to { transform: scale(4.5); opacity: 0; }
+    }
+
+    /* cps bar */
+    .cps-row { display: flex; align-items: center; gap: 14px; }
+    .cps-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+    .cps-val { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 700; color: var(--accent3); min-width: 60px; text-align: right; }
+
+    /* reset / milestone */
+    .zen-actions { display: flex; gap: 10px; }
+    .zen-reset-btn { padding: 9px 22px; background: none; border: 1px solid var(--border); border-radius: 10px; font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; transition: color .15s, border-color .15s; }
+    .zen-reset-btn:hover { color: var(--text); border-color: var(--muted); }
+
+    .milestone-toast {
+      position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--surface); border: 1px solid var(--accent1);
+      padding: 10px 22px; border-radius: 30px;
+      font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 700; color: var(--accent1);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s, transform 0.3s;
+      white-space: nowrap; z-index: 50;
+    }
+    .milestone-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ════════════════════════════
+       CHASE IT MODE
+    ════════════════════════════ */
+    #page-chase {
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* top HUD */
+    .chase-hud {
+      position: absolute; top: 0; left: 0; right: 0; z-index: 10;
+      background: linear-gradient(180deg, rgba(14,14,20,0.95) 0%, rgba(14,14,20,0) 100%);
+      padding: 14px 20px 24px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .chase-stat { text-align: center; }
+    .chase-stat-val { font-family: 'Space Grotesk', sans-serif; font-size: 28px; font-weight: 700; color: var(--text); line-height: 1; }
+    .chase-stat-lbl { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+    .chase-stat-val.hit  { color: var(--accent3); }
+    .chase-stat-val.miss { color: var(--accent2); }
+
+    /* timer arc around miss count */
+    .timer-ring-wrap { position: relative; width: 52px; height: 52px; }
+    .timer-ring-svg { position: absolute; inset: 0; transform: rotate(-90deg); }
+    .timer-ring-bg   { fill: none; stroke: var(--border); stroke-width: 4; }
+    .timer-ring-fill { fill: none; stroke: var(--accent4); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 138; stroke-dashoffset: 0; transition: stroke-dashoffset 0.05s linear, stroke .3s; }
+    .timer-ring-fill.urgent { stroke: var(--accent2); }
+    .timer-ring-val { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Space Grotesk', sans-serif; font-size: 15px; font-weight: 700; color: var(--text); }
+
+    /* start / stop overlay */
+    .chase-overlay {
+      position: absolute; inset: 0; z-index: 20;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 16px;
+      background: rgba(14,14,20,0.7); backdrop-filter: blur(4px);
+    }
+    .chase-overlay.hidden { display: none; }
+    .chase-title { font-family: 'Space Grotesk', sans-serif; font-size: 22px; font-weight: 700; color: var(--text); text-align: center; }
+    .chase-sub { font-size: 13px; color: var(--muted); text-align: center; max-width: 240px; line-height: 1.5; }
+    .chase-start-btn {
+      padding: 14px 36px;
+      background: linear-gradient(135deg, var(--accent2), #c0392b);
+      color: #fff; border: none; border-radius: 12px;
+      font-family: 'Space Grotesk', sans-serif; font-size: 16px; font-weight: 700;
+      cursor: pointer; transition: opacity .15s, transform .1s;
+    }
+    .chase-start-btn:hover { opacity: 0.88; }
+    .chase-start-btn:active { transform: scale(0.96); }
+
+    /* the chasing button */
+    .chase-btn {
+      position: absolute;
+      width: 72px; height: 72px; border-radius: 50%;
+      border: none; cursor: pointer;
+      background: radial-gradient(circle at 38% 36%, rgba(252,92,125,0.95), rgba(180,30,70,1));
+      box-shadow: 0 0 0 8px rgba(252,92,125,0.12), 0 8px 28px rgba(0,0,0,0.5);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px;
+      transition: transform 0.08s;
+      z-index: 5;
+      opacity: 0;
+    }
+    .chase-btn.visible { opacity: 1; animation: chaseAppear 0.18s cubic-bezier(0.34,1.56,0.64,1) forwards; }
+    .chase-btn.hiding  { animation: chaseHide 0.15s ease-in forwards; }
+    @keyframes chaseAppear { from { transform: scale(0.3); } to { transform: scale(1); } }
+    @keyframes chaseHide   { from { transform: scale(1); opacity: 1; } to { transform: scale(0.3); opacity: 0; } }
+    .chase-btn:active { transform: scale(0.88); }
+
+    /* hit flash */
+    .hit-flash {
+      position: absolute; border-radius: 50%;
+      width: 72px; height: 72px;
+      pointer-events: none; z-index: 4;
+      animation: hitFlash 0.45s ease-out forwards;
+    }
+    @keyframes hitFlash {
+      0%   { transform: scale(1); background: rgba(92,248,196,0.6); opacity: 1; }
+      100% { transform: scale(3.5); background: rgba(92,248,196,0); opacity: 0; }
+    }
+
+    footer { background: var(--surface); border-top: 1px solid var(--border); text-align: center; padding: 1rem; color: var(--muted); font-size: 0.82rem; }
+
+    @media (max-width: 480px) {
+      header { padding: 0.9rem 1rem; }
+      .back-btn span { display: none; }
+      .zen-count { font-size: 72px; }
+      .zen-btn { width: 150px; height: 150px; }
+      .chase-btn { width: 62px; height: 62px; font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <a href="index.html" class="back-btn">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+    <span>Back</span>
+  </a>
+  <span class="header-title">👆 Just A Click</span>
+</header>
+
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('zen', this)">🧘 Zen Mode</button>
+  <button class="tab-btn"        onclick="switchTab('chase', this)">🎯 Chase It</button>
+</div>
+
+<main>
+
+  <!-- ════════ ZEN MODE ════════ -->
+  <div class="page active" id="page-zen">
+
+    <div class="zen-counter-wrap">
+      <div class="zen-count" id="zen-count">0</div>
+      <div class="zen-count-label">clicks</div>
+    </div>
+
+    <div class="zen-btn-wrap">
+      <button class="zen-btn" id="zen-btn" onclick="zenClick(event)">CLICK</button>
+    </div>
+
+    <div class="cps-row">
+      <span class="cps-label">CPS</span>
+      <span class="cps-val" id="zen-cps">0.0</span>
+    </div>
+
+    <div class="zen-actions">
+      <button class="zen-reset-btn" onclick="zenReset()">↺ Reset</button>
+    </div>
+
+  </div>
+
+  <!-- ════════ CHASE IT MODE ════════ -->
+  <div class="page" id="page-chase">
+
+    <!-- HUD -->
+    <div class="chase-hud">
+      <div class="chase-stat">
+        <div class="chase-stat-val hit" id="ch-hits">0</div>
+        <div class="chase-stat-lbl">Hits</div>
+      </div>
+      <div class="timer-ring-wrap">
+        <svg class="timer-ring-svg" viewBox="0 0 48 48">
+          <circle class="timer-ring-bg"   cx="24" cy="24" r="22"/>
+          <circle class="timer-ring-fill" cx="24" cy="24" r="22" id="ch-ring"/>
+        </svg>
+        <div class="timer-ring-val" id="ch-timer">2</div>
+      </div>
+      <div class="chase-stat">
+        <div class="chase-stat-val miss" id="ch-miss">0</div>
+        <div class="chase-stat-lbl">Missed</div>
+      </div>
+    </div>
+
+    <!-- start overlay -->
+    <div class="chase-overlay" id="chase-overlay">
+      <div style="font-size:48px">🎯</div>
+      <div class="chase-title">Chase It!</div>
+      <div class="chase-sub">A button pops up somewhere on the screen for 2 seconds.<br>Tap it before it disappears!</div>
+      <button class="chase-start-btn" onclick="chaseStart()">Start</button>
+      <div id="ch-final" style="font-family:'Space Grotesk',sans-serif;font-size:13px;color:var(--muted);display:none;text-align:center;line-height:1.7"></div>
+    </div>
+
+    <!-- the button to chase -->
+    <div class="chase-btn" id="chase-btn" onclick="chaseHit(event)">👆</div>
+
+  </div>
+
+</main>
+
+<div class="milestone-toast" id="milestone-toast"></div>
+
+<footer><p>&copy; 2026 Fun Games. All rights reserved.</p></footer>
+
+<script>
+/* ─────────────────────────────
+   TABS
+───────────────────────────── */
+function switchTab(name, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  if (name === 'chase') chaseStop();
+}
+
+/* ─────────────────────────────
+   ZEN MODE
+───────────────────────────── */
+let zenClicks   = 0;
+let zenTimes    = [];
+let cpsInterval = null;
+const MILESTONES = [10, 25, 50, 100, 200, 500, 1000, 2500, 5000, 10000];
+
+function zenClick(e) {
+  zenClicks++;
+
+  // count bump
+  const el = document.getElementById('zen-count');
+  el.textContent = zenClicks.toLocaleString();
+  el.classList.remove('bump');
+  void el.offsetWidth;
+  el.classList.add('bump');
+
+  // ripple
+  const btn  = document.getElementById('zen-btn');
+  const rect = btn.getBoundingClientRect();
+  const size = btn.offsetWidth;
+  const r    = document.createElement('span');
+  r.className   = 'ripple';
+  r.style.width = r.style.height = size + 'px';
+  r.style.left  = (e.clientX - rect.left  - size / 2) + 'px';
+  r.style.top   = (e.clientY - rect.top   - size / 2) + 'px';
+  btn.appendChild(r);
+  r.addEventListener('animationend', () => r.remove());
+
+  // cps tracking
+  const now = Date.now();
+  zenTimes.push(now);
+  zenTimes = zenTimes.filter(t => now - t < 1000);
+
+  // milestone
+  if (MILESTONES.includes(zenClicks)) showMilestone('🎉 ' + zenClicks.toLocaleString() + ' clicks!');
+
+  // start cps updater
+  if (!cpsInterval) {
+    cpsInterval = setInterval(() => {
+      const t = Date.now();
+      zenTimes = zenTimes.filter(x => t - x < 1000);
+      document.getElementById('zen-cps').textContent = zenTimes.length.toFixed(1);
+    }, 100);
+  }
+}
+
+function zenReset() {
+  zenClicks = 0; zenTimes = [];
+  clearInterval(cpsInterval); cpsInterval = null;
+  document.getElementById('zen-count').textContent = '0';
+  document.getElementById('zen-cps').textContent   = '0.0';
+}
+
+function showMilestone(msg) {
+  const t = document.getElementById('milestone-toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 1800);
+}
+
+/* ─────────────────────────────
+   CHASE IT MODE
+───────────────────────────── */
+let chHits    = 0;
+let chMiss    = 0;
+let chActive  = false;
+let chTimer   = null;   // countdown interval
+let chLoop    = null;   // loop timeout
+let chVisible = false;
+let chTimeLeft = 2.0;
+const CHASE_DURATION = 2000; // ms button stays visible
+const CHASE_GAP      = 600;  // ms between disappear and next appear
+
+function chaseStart() {
+  chHits = 0; chMiss = 0; chActive = true;
+  document.getElementById('ch-hits').textContent = 0;
+  document.getElementById('ch-miss').textContent = 0;
+  document.getElementById('chase-overlay').classList.add('hidden');
+  document.getElementById('ch-final').style.display = 'none';
+  chaseShowBtn();
+}
+
+function chaseStop() {
+  chActive = false; chVisible = false;
+  clearInterval(chTimer); clearTimeout(chLoop);
+  const btn = document.getElementById('chase-btn');
+  btn.className = 'chase-btn';
+  document.getElementById('chase-overlay').classList.remove('hidden');
+
+  const final = document.getElementById('ch-final');
+  if (chHits > 0 || chMiss > 0) {
+    const acc = chHits + chMiss > 0 ? Math.round((chHits / (chHits + chMiss)) * 100) : 0;
+    final.innerHTML = `Hits: <strong style="color:var(--accent3)">${chHits}</strong> &nbsp; Missed: <strong style="color:var(--accent2)">${chMiss}</strong><br>Accuracy: <strong style="color:var(--accent4)">${acc}%</strong>`;
+    final.style.display = 'block';
+  }
+  document.querySelector('.chase-start-btn').textContent = 'Play Again';
+}
+
+function chaseShowBtn() {
+  if (!chActive) return;
+  const btn   = document.getElementById('chase-btn');
+  const arena = document.getElementById('page-chase');
+  const rect  = arena.getBoundingClientRect();
+
+  // safe margin so button stays fully on screen
+  const margin = 60;
+  const hudH   = 90;
+  const maxX   = rect.width  - btn.offsetWidth  - margin;
+  const maxY   = rect.height - btn.offsetHeight - margin - 60; // footer gap
+  const x = margin + Math.random() * Math.max(0, maxX - margin);
+  const y = hudH   + Math.random() * Math.max(0, maxY - hudH);
+
+  btn.style.left = x + 'px';
+  btn.style.top  = y + 'px';
+  btn.className  = 'chase-btn visible';
+  chVisible      = true;
+  chTimeLeft     = CHASE_DURATION;
+
+  // ring countdown
+  const ring    = document.getElementById('ch-ring');
+  const timerEl = document.getElementById('ch-timer');
+  const circumf = 138;
+  clearInterval(chTimer);
+
+  let elapsed = 0;
+  const step  = 50;
+  chTimer = setInterval(() => {
+    elapsed += step;
+    const frac   = elapsed / CHASE_DURATION;
+    ring.style.strokeDashoffset = (frac * circumf).toFixed(1);
+    timerEl.textContent = ((CHASE_DURATION - elapsed) / 1000).toFixed(1);
+    ring.classList.toggle('urgent', frac > 0.65);
+
+    if (elapsed >= CHASE_DURATION) {
+      clearInterval(chTimer);
+      chaseMiss();
+    }
+  }, step);
+}
+
+function chaseHit(e) {
+  if (!chVisible || !chActive) return;
+  clearInterval(chTimer);
+  chVisible = false;
+  chHits++;
+  document.getElementById('ch-hits').textContent = chHits;
+
+  // hit flash
+  const btn   = document.getElementById('chase-btn');
+  const flash = document.createElement('div');
+  flash.className = 'hit-flash';
+  flash.style.left = btn.style.left;
+  flash.style.top  = btn.style.top;
+  document.getElementById('page-chase').appendChild(flash);
+  flash.addEventListener('animationend', () => flash.remove());
+
+  // hide btn
+  btn.className = 'chase-btn hiding';
+  btn.addEventListener('animationend', () => {
+    btn.className = 'chase-btn';
+    resetRing();
+    if (chActive) chLoop = setTimeout(chaseShowBtn, CHASE_GAP);
+  }, { once: true });
+}
+
+function chaseMiss() {
+  chVisible = false;
+  chMiss++;
+  document.getElementById('ch-miss').textContent = chMiss;
+
+  const btn = document.getElementById('chase-btn');
+  btn.className = 'chase-btn hiding';
+  btn.addEventListener('animationend', () => {
+    btn.className = 'chase-btn';
+    resetRing();
+    if (chActive) chLoop = setTimeout(chaseShowBtn, CHASE_GAP);
+  }, { once: true });
+}
+
+function resetRing() {
+  const ring    = document.getElementById('ch-ring');
+  const timerEl = document.getElementById('ch-timer');
+  ring.style.strokeDashoffset = '0';
+  ring.classList.remove('urgent');
+  timerEl.textContent = '2';
+}
+</script>
+</body>
+</html>
